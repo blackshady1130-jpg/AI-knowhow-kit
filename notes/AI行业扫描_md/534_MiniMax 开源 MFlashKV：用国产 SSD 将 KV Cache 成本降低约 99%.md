@@ -1,0 +1,32 @@
+# MiniMax 开源 MFlashKV：用国产 SSD 将 KV Cache 成本降低约 99%
+
+[原文链接](https://mp.weixin.qq.com/s/CZPsRTL-NxZDkKAEw8kMEw)
+
+今天，我们正式开源 MiniMax M4 依赖的高性能加速基础组件 MFlashKV，可以实现加速器直接发起的远端 NVMe SSD 中 KVBlock 异步读写能力。
+
+![图片](https://private-us-east-1.manuscdn.com/sessionFile/Tbuy55iC9XHL4KZ0e5aApk/sandbox/dfI3GUZ1QdmoIVGsFW4mN5-images_1796692731634_na1fn_L2hvbWUvdWJ1bnR1L21hcmtkb3duXzIwMjYtMTItMDgvMDJfYXNzZXRzLzAx.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvVGJ1eTU1aUM5WEhMNEtaMGU1YUFway9zYW5kYm94L2RmSTNHVVoxUWRtb0lWR3NGVzRtTjUtaW1hZ2VzXzE3OTY2OTI3MzE2MzRfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwyMWhjbXRrYjNkdVh6SXdNall0TVRJdE1EZ3ZNREpmWVhOelpYUnpMekF4LnBuZyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEUCIQCdTNQIKZlyRCxg242Mf3UU9SUP8a6MMWi93d6vyBfAywIgNTooMYWYonhhKy-kxtjojp3TVEuq~SGeTjeP0IbHDB4_)
+
+稀疏注意力机制是目前大模型常见的加速方式，它让 KVCache 有了冷热之分，而 MFlashKV 作为完整的生产级解决方案，在 PD 分离架构的基础上实现了 Decoding 侧基于 SSD 的动态 KV 加载， **既增大了总 KV 缓存容量** ， **也大幅减少了每个请求的平均 HBM 占用量。** 在高并发的 Agentic 对话场景中，通过更大的运行时请求容量上限， **将 Decoding 节点的输出 Token 吞吐上限推至更高。**
+
+![图片](https://private-us-east-1.manuscdn.com/sessionFile/Tbuy55iC9XHL4KZ0e5aApk/sandbox/dfI3GUZ1QdmoIVGsFW4mN5-images_1796692731634_na1fn_L2hvbWUvdWJ1bnR1L21hcmtkb3duXzIwMjYtMTItMDgvMDJfYXNzZXRzLzAy.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvVGJ1eTU1aUM5WEhMNEtaMGU1YUFway9zYW5kYm94L2RmSTNHVVoxUWRtb0lWR3NGVzRtTjUtaW1hZ2VzXzE3OTY2OTI3MzE2MzRfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwyMWhjbXRrYjNkdVh6SXdNall0TVRJdE1EZ3ZNREpmWVhOelpYUnpMekF5LnBuZyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEQCIGi2PC1D4~mfo-DzvhDzYu~Im~6BMEi2ml-vILFCdA3IAiAmmD5ptxCZhyoyHZdmIzPrUHFl6KPEcWmoYayYdH2bvg__)
+
+我们开源 MFlashKV 方案中为长上下文推理开发的远端 NVMe SSD 读写引擎。MFlashKV 利用 MSA2 提前两层选出的 KV 块， **在模型继续计算的同时，由加速器从 SSD 池中批量取回所需数据** 。
+
+在 MiniMax M4 的实验中，SSD 方案和全显存方案的每输出 token 耗时等性能已实现一致。 **全国产 SSD 的方案可以降低约 99.4% 的成本，大大降低行业对 HBM 以及 DRAM 的依赖。**
+
+![图片](https://private-us-east-1.manuscdn.com/sessionFile/Tbuy55iC9XHL4KZ0e5aApk/sandbox/dfI3GUZ1QdmoIVGsFW4mN5-images_1796692731634_na1fn_L2hvbWUvdWJ1bnR1L21hcmtkb3duXzIwMjYtMTItMDgvMDJfYXNzZXRzLzAz.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvVGJ1eTU1aUM5WEhMNEtaMGU1YUFway9zYW5kYm94L2RmSTNHVVoxUWRtb0lWR3NGVzRtTjUtaW1hZ2VzXzE3OTY2OTI3MzE2MzRfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwyMWhjbXRrYjNkdVh6SXdNall0TVRJdE1EZ3ZNREpmWVhOelpYUnpMekF6LnBuZyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEQCIGrl28Vs3PqP4DMCSDEDZo9yU7ltLVNcbICanfPcNB~5AiAGR9M6bc76nTSND9Tmkw2XUXO9V6HUMbLZcWux6f8tzw__)
+
+（\*单价以2026年11月均价计算）
+
+ **MFlashKV 已适配华为昇腾 950DT，开源实现支持昇腾 AIV 通过 UDMA 直接发起本机 NVMe SSD 批量读写。**
+
+附开源项目和论文链接：
+
+- MFlashKV: [https://github.com/MiniMax-AI/MFlashKV](https://github.com/MiniMax-AI/MFlashKV)
+- 《MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving》: [https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf](https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf)
+
+我们相信，更高的智能并不意味着必须依赖更多、更昂贵的硬件资源。模型架构与基础设施的协同创新，仍有巨大的探索空间。希望此次开源能够为社区在高效训练、长上下文推理及多元硬件生态的探索提供新的基础。
+
+Intelligence with Everyone.
+
+![图片](https://private-us-east-1.manuscdn.com/sessionFile/Tbuy55iC9XHL4KZ0e5aApk/sandbox/dfI3GUZ1QdmoIVGsFW4mN5-images_1796692731634_na1fn_L2hvbWUvdWJ1bnR1L21hcmtkb3duXzIwMjYtMTItMDgvMDJfYXNzZXRzLzA0.gif?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvVGJ1eTU1aUM5WEhMNEtaMGU1YUFway9zYW5kYm94L2RmSTNHVVoxUWRtb0lWR3NGVzRtTjUtaW1hZ2VzXzE3OTY2OTI3MzE2MzRfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwyMWhjbXRrYjNkdVh6SXdNall0TVRJdE1EZ3ZNREpmWVhOelpYUnpMekEwLmdpZiIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5ODc2MTYwMH19fV19&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEUCIQCLyS7xiTIi1rpQQ22v0whroq-n-DN6AJ6hHahUqhj3VgIgQUFg5XNq-uskEKSRT3wVl7CvtYeWEGzCDFqcoKhS6i8_)
