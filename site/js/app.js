@@ -149,8 +149,8 @@ function showTopic(name) {
   $('tvTitle').textContent = topic.article_title || topic.name;
   $('tvQuestion').textContent = topic.question;
   $('tvThesis').textContent = topic.thesis;
-  $('tvMeta').textContent = topic.count + ' 条相关 NOTES · ' + rangeText(topic.date_range || D.meta.date_range) + ' · 文章复核 ' + topic.review_updated_at + ' · Notes 同步 ' + D.meta.generated_at;
-  $('reviewSub').textContent = '正文引用 ' + topic.review_note_ids.length + ' 条证据';
+  $('tvMeta').textContent = topic.count + ' 条相关笔记 · ' + rangeText(topic.date_range || D.meta.date_range) + ' · 文章复核 ' + topic.review_updated_at + ' · Notes 同步 ' + D.meta.generated_at;
+  $('reviewSub').textContent = '正文引用 ' + topic.review_note_ids.length + ' 条笔记';
 
   let markdown = topic.review;
   // The page already shows the title and date; keep any prose before the first section.
@@ -245,7 +245,7 @@ function renderNoteBrowser() {
   const notes = noteViewItems();
   const visible = notes.slice(0, visibleNoteCount);
   renderCards(visible);
-  const labels = { cited: '文章引用', recent: '最近更新', all: '全部 NOTES' };
+  const labels = { cited: '文章引用', recent: '最近更新', all: '全部笔记' };
   $('notesStatus').textContent = labels[curNoteView] + ' · 显示 ' + visible.length + ' / ' + notes.length + ' 条';
   $('emptyNotes').classList.toggle('hidden', notes.length !== 0);
   $('loadMoreWrap').classList.toggle('hidden', visible.length >= notes.length || notes.length === 0);
@@ -280,10 +280,10 @@ function renderCards(notes) {
       '</p>' +
       '<p class="nt-summary">' + esc(summary) + '</p>' +
       (more
-        ? '<button type="button" class="nt-toggle" onclick="toggleWhy(this)">展开完整评论 ↓</button>' +
+        ? '<button type="button" class="nt-toggle" aria-expanded="false" onclick="toggleWhy(this)">展开完整评论 ↓</button>' +
           '<div class="nt-full hidden">' + full + '</div>'
         : '') +
-      '<p class="nt-kw">' + esc(keywordsText(n)) + '</p>' +
+      (own && n.keywords.length ? '<p class="nt-kw">' + esc(keywordsText(n)) + '</p>' : '') +
     '</article>';
   }).join('');
 }
@@ -291,7 +291,9 @@ function renderCards(notes) {
 function toggleWhy(btn) {
   const full = btn.nextElementSibling;
   const opening = full.classList.contains('hidden');
+  btn.previousElementSibling.classList.toggle('hidden', opening);
   full.classList.toggle('hidden', !opening);
+  btn.setAttribute('aria-expanded', String(opening));
   btn.textContent = opening ? '收起完整评论 ↑' : '展开完整评论 ↓';
 }
 
@@ -313,7 +315,7 @@ function navUpdate(topic) {
 function linkRefs(html) {
   return html.replace(/#(\d+)/g, (match, id) =>
     D.notes.some(n => n.id === parseInt(id))
-      ? '<button type="button" class="note-ref" data-nid="' + id + '" aria-label="查看证据 #' + id + '" aria-expanded="false">' + match + '</button>'
+      ? '<button type="button" class="note-ref" data-nid="' + id + '" aria-label="查看笔记 #' + id + '" aria-expanded="false">' + match + '</button>'
       : match);
 }
 
@@ -448,5 +450,5 @@ init().catch(err => {
   document.body.innerHTML =
     '<main style="max-width:640px;margin:0 auto;padding:120px 24px">' +
     '<h1 style="font-family:serif">页面数据加载失败</h1>' +
-    '<p>请确认通过本地服务器访问（npm run dev），并刷新重试。</p></main>';
+    '<p>请刷新页面重试。如果在本地预览，请通过本地服务器打开网站。</p></main>';
 });

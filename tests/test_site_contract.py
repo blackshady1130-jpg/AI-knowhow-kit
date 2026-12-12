@@ -102,6 +102,7 @@ class SiteDataContractTests(unittest.TestCase):
             note_id = int(source["id"])
             self.assertTrue(note_id in bundled, f"missing bundled note {note_id}")
             self.assertEqual(source.get("date"), bundled[note_id]["date"], note_id)
+            self.assertEqual(self.assignments[str(note_id)], bundled[note_id]["topics"], note_id)
             for field, default in defaults.items():
                 self.assertEqual(
                     source.get(field) or default,
@@ -136,6 +137,8 @@ class SiteDataContractTests(unittest.TestCase):
             self.assertIsInstance(review_ids, list, topic["name"])
             self.assertTrue(review_ids, topic["name"])
             self.assertTrue(set(review_ids) <= note_ids, topic["name"])
+            for note_id in review_ids:
+                self.assertIn(topic["name"], self.assignments[str(note_id)], note_id)
 
     def test_source_links_extract_a_safe_primary_http_url(self):
         notes = {int(note["id"]): note for note in self.bundle["notes"]}
@@ -191,7 +194,7 @@ class TopicMetadataContractTests(unittest.TestCase):
 class ReviewContractTests(unittest.TestCase):
     ARTICLE_TITLES = {
         "model-training.md": "训练与推理怎样提高模型能力",
-        "architecture-engineering.md": "长程 Agent 如何保存进度、处理失败和恢复运行",
+        "architecture-engineering.md": "模型越来越强，Agent 还需要哪些工程设计？",
         "eval-benchmark.md": "如何判断一个 Agent 评测是否可信",
         "ai-coding.md": "AI Coding 如何改变软件开发的成本和机会",
         "product-interaction.md": "AI 产品怎样让用户把事情做完",

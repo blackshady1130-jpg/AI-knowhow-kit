@@ -158,6 +158,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   background:var(--ink-1);color:#fff;padding:4px 8px;pointer-events:none;
   opacity:0;transition:opacity .15s var(--ease);z-index:5;
 }
+.act-col:nth-child(-n+3) .act-tip{left:0;transform:none}
+.act-col:nth-last-child(-n+3) .act-tip{left:auto;right:0;transform:none}
 .act-col:hover .act-tip{opacity:1}
 
 /* ---------- 通用 section ---------- */
@@ -285,7 +287,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 .tv-meta{color:var(--ink-4)}
 
 /* ---------- 主题页主体网格 ---------- */
-.tv-body{padding:72px 0 96px}
+.tv-body{padding-block:72px 96px;overflow-wrap:anywhere}
 .tv-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px}
 .tv-main{min-width:0}
 .tv-rail{position:relative}
@@ -360,12 +362,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
 /* 引用证据下钻卡（深色） */
 .ref-tooltip{
   position:fixed;z-index:200;width:380px;max-width:calc(100vw - 2rem);
-  max-height:340px;overflow-y:auto;
+  max-height:340px;overflow-y:auto;overflow-wrap:anywhere;
   background:var(--ink-1);color:#dfe5ec;padding:20px 22px;
   box-shadow:0 16px 40px rgba(16,24,32,.35);
 }
 .ref-tooltip::before{
-  content:"EVIDENCE · 证据摘录";display:block;
+  content:"笔记摘录";display:block;
   font-family:var(--mono);font-size:10px;letter-spacing:.16em;
   color:var(--electric);margin-bottom:12px;
 }
@@ -477,7 +479,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   .hero{padding:64px 0 56px}
   .section{padding:64px 0}
   .tv-head{padding:64px 0 48px}
-  .tv-ghost{font-size:140px;right:-10px;opacity:.6}
+  .hero-title{font-size:clamp(20px,calc((100vw - 48px) / 13.4),30px)}
+  .hero-actions a{padding-inline:20px}
+  .tv-title,.review-body h2,.dos-article,.nt-title,.lat-title{text-wrap:balance}
+  .tv-body{padding-block:40px 64px}
+  .tv-ghost{font-size:140px;right:-10px;opacity:.25}
+  .dossier-row{grid-template-columns:36px minmax(0,1fr);gap:14px;padding-inline:0}
+  .dos-bar{flex:1;max-width:80px}
   .evidence-filters{grid-template-columns:1fr}
   .nav-meta{display:none}
   .hero-stats{gap:8px 20px}
