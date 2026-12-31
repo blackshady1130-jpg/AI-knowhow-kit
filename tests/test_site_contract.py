@@ -118,6 +118,28 @@ class SiteDataContractTests(unittest.TestCase):
         for note_id in expected:
             self.assertEqual(self.assignments[note_id], bundled[note_id]["topics"])
 
+    def test_year_end_notes_route_to_their_primary_topics(self):
+        # Homepage links open the first topic, even for notes tagged with several.
+        primary = {note["id"]: note["topics"][0] for note in self.bundle["notes"]}
+        self.assertTrue(set(range(535, 560)) <= primary.keys())
+        expected = {
+            535: "AI 产品与交互",
+            539: "模型推理与训练",
+            540: "模型推理与训练",
+            544: "评测与基准",
+            546: "AI 安全与影响",
+            551: "架构与工程",
+            552: "架构与工程",
+            554: "行业格局与企业战略",
+            555: "行业格局与企业战略",
+            556: "行业格局与企业战略",
+            557: "AI Coding",
+            558: "评测与基准",
+            559: "AI Coding",
+        }
+        for note_id, topic in expected.items():
+            self.assertEqual(topic, primary[note_id], note_id)
+
     def test_topic_totals_match_the_bundled_notes(self):
         for topic in self.bundle["topics"]:
             count = sum(topic["name"] in note["topics"] for note in self.bundle["notes"])
@@ -193,22 +215,22 @@ class TopicMetadataContractTests(unittest.TestCase):
 
 class ReviewContractTests(unittest.TestCase):
     ARTICLE_TITLES = {
-        "model-training.md": "训练与推理怎样提高模型能力",
-        "architecture-engineering.md": "模型越来越强，Agent 还需要哪些工程设计？",
-        "eval-benchmark.md": "如何判断一个 Agent 评测是否可信",
-        "ai-coding.md": "AI Coding 如何改变软件开发的成本和机会",
-        "product-interaction.md": "AI 产品怎样让用户把事情做完",
-        "industry-strategy.md": "模型降价之后，AI 企业靠什么赚钱",
-        "impact-safety.md": "AI 如何改变人的判断、工作和责任",
+        "model-training.md": "这一年，模型训练发生了哪些变化？",
+        "architecture-engineering.md": "模型变强了，哪些 Agent 工程还值得做？",
+        "eval-benchmark.md": "选模型时，榜单能帮上多大忙？",
+        "ai-coding.md": "写代码便宜了，哪些事值得一试？",
+        "product-interaction.md": "AI 助手用得越久，就越省心吗？",
+        "industry-strategy.md": "模型降价以后，谁赚到了钱？",
+        "impact-safety.md": "把工作交给 AI 以后，人还要负责什么？",
     }
     NEW_EVIDENCE = {
-        "model-training.md": {407, 416, 418, 456, 458, 460},
-        "architecture-engineering.md": {388, 403, 414, 415, 417, 458},
-        "eval-benchmark.md": {395, 399, 410, 419, 423, 461, 468, 469},
-        "ai-coding.md": {396, 413, 415, 468},
-        "product-interaction.md": {369, 390, 396, 397, 410, 413, 458, 465},
-        "industry-strategy.md": {389, 397, 406, 421, 424, 459, 462, 467},
-        "impact-safety.md": {396, 403, 420, 467},
+        "model-training.md": {5, 25, 198, 203, 407, 416, 456, 460, 528, 539, 540},
+        "architecture-engineering.md": {29, 151, 180, 246, 403, 438, 484, 531, 551, 552},
+        "eval-benchmark.md": {1, 57, 120, 357, 399, 410, 448, 500, 544, 558},
+        "ai-coding.md": {103, 178, 259, 292, 343, 515, 557, 559},
+        "product-interaction.md": {38, 155, 277, 301, 369, 410, 496, 535, 538},
+        "industry-strategy.md": {101, 129, 321, 366, 459, 532, 533, 554, 555, 556},
+        "impact-safety.md": {69, 166, 171, 311, 396, 467, 489, 546},
     }
 
     @classmethod
