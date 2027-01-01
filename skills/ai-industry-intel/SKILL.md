@@ -14,7 +14,7 @@ description: Discover, collect, rank, and summarize high-signal AI industry info
 
 ## Source Order
 
-1. Read `AI_SCAN_RETRIEVAL.md` and `BOOKMARKS_RETRIEVAL.md` for the project retrieval contract.
+1. Read the [retrieval protocol](../../docs/RETRIEVAL.md) for index selection, evidence checks and source attribution.
 2. Use `notes/AI行业扫描_keywords.jsonl` for high-signal judgments and topic anchoring.
 3. Use `bookmarks/bookmarks_keywords.jsonl` for broader source discovery, high-frequency domains, and A/B quality tiers.
 4. Use `references/source_catalog.json` for public sources that can be fetched automatically.

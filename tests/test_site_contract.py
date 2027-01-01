@@ -40,12 +40,27 @@ class SiteRepositoryStatusContractTests(unittest.TestCase):
         self.assertIn("https://blackshady1130-jpg.github.io/AI-knowhow-kit/#home", self.readme)
         for topic in load_json(TOPICS):
             self.assertIn("#topic/" + quote(topic["name"], safe=""), self.readme)
-        for path in ("notes/", "bookmarks/", "AGENTS.md", "USAGE_SOP.md", "skills/", "LICENSE"):
+        for path in (
+            "notes/", "bookmarks/", "AGENTS.md", "docs/RETRIEVAL.md",
+            "notes/AI行业扫描_keywords.jsonl", "bookmarks/bookmarks_keywords.jsonl",
+            "skills/", "LICENSE",
+        ):
             self.assertIn(f"]({path})", self.readme)
         for target in re.findall(r"\]\(([^)]+)\)", self.readme):
             if not target.startswith(("https://", "http://", "mailto:", "#")):
                 self.assertTrue((ROOT / unquote(target)).exists(), target)
         self.assertNotRegex(self.readme, r"更新至\s*20\d{2}-\d{2}|\d+\s*条")
+
+    def test_agent_routes_resolve_from_the_entry_document(self):
+        entry = (ROOT / "AGENTS.md").read_text(encoding="utf-8-sig")
+        for path in (
+            "docs/context/PROFILE.md", "docs/context/DOMAIN_KNOWHOW.md",
+            "docs/context/STYLE_GUIDE.md", "docs/RETRIEVAL.md", "docs/MAINTENANCE.md",
+            "notes/AI行业扫描_keywords.jsonl", "bookmarks/bookmarks_keywords.jsonl",
+        ):
+            with self.subTest(path=path):
+                self.assertIn(f"]({path})", entry)
+                self.assertTrue((ROOT / path).is_file())
 
 
 class SiteDataContractTests(unittest.TestCase):

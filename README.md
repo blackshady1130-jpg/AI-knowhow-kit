@@ -1,10 +1,12 @@
 # AI 行业扫描 Notes
 
-这里保存我阅读 AI 论文、产品文档和行业文章时留下的笔记与评论。
+我在这里记录读 AI 论文、产品文档和行业文章时的判断，也把它当作和 Agent 一起做研究的工作区。
 
 我把相关材料整理成七篇持续修订的主题文章，讨论模型能力、Agent 工程、产品使用和商业问题。文章中的引用可以展开查看笔记，也可以继续访问原始来源。
 
 **[进入网站，阅读七个主题 →](https://blackshady1130-jpg.github.io/AI-knowhow-kit/#home)**
+
+**[让 Agent 从这里开始](AGENTS.md)** · [检索示例与证据规则](docs/RETRIEVAL.md)
 
 ## 从感兴趣的主题开始
 
@@ -28,19 +30,20 @@
 
 ## 让 Agent 使用这些资料
 
-这个仓库也保留了我的研究、写作偏好和任务模板，供检索资料或复用工作方法。仓库名仍为 AI Knowhow Kit。
+我希望问一句“我以前怎么看这个问题”，Agent 能找回当时那段评论。追问“论文真的证明了吗”，它就应该打开对应的原文。这里的 Context Infra 主要解决这两步之间怎样切换，以及什么时候需要再查新证据。
 
-个人背景和协作偏好是按我的情况写的。复用时，请先改成你自己的信息和要求。
+例如，问“给 Coding Agent 多写一份项目说明，能提高成功率吗？”可以从 Notes #179 和 #180 开始。一篇记录了耗时和 token 变化，另一篇看任务是否做对。把两篇分开读，才能看出省了时间能否推到正确率上。
 
 <details>
-<summary>查看使用入口与检索方式</summary>
+<summary>使用方法、个人配置与 Skills</summary>
 
-- 通用 Agent 从 [AGENTS.md](AGENTS.md) 开始；其他入口见 [CLAUDE.md](CLAUDE.md) 和 [CURSOR.md](CURSOR.md)。
-- [使用说明](USAGE_SOP.md) 介绍文件之间的关系；[网页版提示词](docs/WEB_PROMPT_SNIPPETS.md) 供对话工具使用。
-- 个人设置分别放在 [个人背景](PROFILE_CORE.md)、[协作偏好](WORKING_PREFERENCES.md)、[行业研究方法](DOMAIN_KNOWHOW.md) 和 [写作风格](STYLE_GUIDE.md) 中。
-- [Skills](skills/) 包含行业情报整理、评测结论、汇报文案和演示文稿等任务模板。使用前阅读对应的 SKILL.md。
+1. **在仓库里工作**。从 [AGENTS.md](AGENTS.md) 开始，也可通过 [Claude](CLAUDE.md) 或 [Cursor](CURSOR.md) 入口使用。按[检索协议](docs/RETRIEVAL.md)查索引，按需打开对应的材料。
+2. **复用个人配置**。[个人画像与协作偏好](docs/context/PROFILE.md) 写的是我自己的情况。只查资料可以跳过，搭自己的工作区时请换成自己的信息。也可以单独参考[研究方法](docs/context/DOMAIN_KNOWHOW.md)和[写作规范](docs/context/STYLE_GUIDE.md)。
+3. **执行具体任务**。[Skills](skills/) 包含行业情报、评测结论、业务与模型合作、单页汇报、HTML 演示稿和公开图文。选一个任务，读取对应的 SKILL.md。资料更新见[维护手册](docs/MAINTENANCE.md)。
 
-检索时先查索引，再按需要阅读相关原文，不必一次加载整个资料库。具体规则见 [Notes 检索说明](AI_SCAN_RETRIEVAL.md) 和 [Bookmarks 检索说明](BOOKMARKS_RETRIEVAL.md)。
+在网页版对话中，先提供索引或相关记录，并确保工具能读取要核对的原文。可以这样问：
+
+> 找出我对 AGENTS.md 的几次评论，按时间列出观点和出处。把实验测了什么、我当时怎么理解、今天还缺哪些证据分开。拿不到原文的地方请标明。
 
 </details>
 
