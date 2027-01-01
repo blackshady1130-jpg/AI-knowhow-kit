@@ -215,13 +215,13 @@ class TopicMetadataContractTests(unittest.TestCase):
 
 class ReviewContractTests(unittest.TestCase):
     ARTICLE_TITLES = {
-        "model-training.md": "这一年，模型训练发生了哪些变化？",
+        "model-training.md": "模型越来越会解题，出题却越来越难",
         "architecture-engineering.md": "模型变强了，哪些 Agent 工程还值得做？",
-        "eval-benchmark.md": "选模型时，榜单能帮上多大忙？",
-        "ai-coding.md": "写代码便宜了，哪些事值得一试？",
-        "product-interaction.md": "AI 助手用得越久，就越省心吗？",
-        "industry-strategy.md": "模型降价以后，谁赚到了钱？",
-        "impact-safety.md": "把工作交给 AI 以后，人还要负责什么？",
+        "eval-benchmark.md": "榜单上多拿两分，值得换模型吗？",
+        "ai-coding.md": "没有 AI，我不会做这个网站",
+        "product-interaction.md": "AI 助手得分清「我习惯这样」和「就这一次」",
+        "industry-strategy.md": "旗舰模型凭什么卖得贵？",
+        "impact-safety.md": "简单的工作都交给 AI，新人去哪儿学判断？",
     }
     NEW_EVIDENCE = {
         "model-training.md": {5, 25, 198, 203, 407, 416, 456, 460, 528, 539, 540},
@@ -288,11 +288,13 @@ class ReviewContractTests(unittest.TestCase):
 
     def test_repeated_runs_are_not_presented_as_longitudinal_reliability(self):
         text = self.review_text["eval-benchmark.md"]
-        self.assertIn("同题重复运行", text)
-        self.assertIn("不等于一个系统在真实工作中连续五天没有事故", text)
+        self.assertRegex(text, r"AA-AnalystAgent[^\n]*各跑五次[^\n]*至少做对过一次[^\n]*五次全对")
+        self.assertRegex(text, r"同一道题独立跑五次[^\n]*稳不稳定")
+        self.assertRegex(text, r"VibeLifeBench[^\n]*模拟时间[^\n]*变化[^\n]*调整行程")
 
     def test_recovery_story_is_labelled_as_hypothetical(self):
-        self.assertIn("假设示例，并非真实事故记录", self.review_text["architecture-engineering.md"])
+        text = self.review_text["architecture-engineering.md"]
+        self.assertRegex(text, r"假设[^\n]*通知[^\n]*回执[^\n]*断网")
 
     def test_new_evidence_is_integrated_and_all_references_resolve(self):
         note_ids = {int(note["id"]) for note in load_jsonl(NOTES_INDEX)}
